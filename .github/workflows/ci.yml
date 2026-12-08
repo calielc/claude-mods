@@ -12,6 +12,6 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check that the JSON files parse
         run: git ls-files '*.json' | xargs -n1 python3 -m json.tool > /dev/null
