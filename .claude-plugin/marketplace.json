@@ -1,0 +1,14 @@
+{
+  "name": "claude-mods",
+  "description": "Mods for Claude Code",
+  "owner": {
+    "name": "Caliel Lima da Costa"
+  },
+  "plugins": [
+    {
+      "name": "irc-chat",
+      "source": "./plugins/irc-chat",
+      "description": "A mod that draws the chat like an mIRC channel: your own @nick on your prompts, an IRC nick for Claude seeded by the session id, a yellow highlight when Claude asks you something, a [HH:MM] time on every prompt and reply, a nick of its own for each agent and background job, *** lines for tool calls, join and quit lines for agents, and ChanServ mode lines."
+    }
+  ]
+}

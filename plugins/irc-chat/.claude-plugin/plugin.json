@@ -1,0 +1,31 @@
+{
+  "name": "irc-chat",
+  "displayName": "IRC Chat",
+  "version": "0.7.0",
+  "description": "A mod that draws the chat like an mIRC channel: your own @nick on your prompts, an IRC nick for Claude seeded by the session id, a yellow highlight when Claude asks you something, a [HH:MM] time on every prompt and reply, a nick of its own for each agent and background job, *** lines for tool calls, join and quit lines for agents, and ChanServ mode lines.",
+  "author": {
+    "name": "Caliel Lima da Costa"
+  },
+  "keywords": [
+    "mod",
+    "irc",
+    "mirc",
+    "chat",
+    "personal"
+  ],
+  "license": "MIT",
+  "userConfig": {
+    "nick": {
+      "type": "string",
+      "title": "Your nick",
+      "description": "Shown as <@nick> on your prompts. Empty: your computer's username.",
+      "default": ""
+    },
+    "nicks": {
+      "type": "string",
+      "title": "Nick list",
+      "description": "Comma-separated nicks for the session and its agents. Empty: the 50 built-in ones.",
+      "default": ""
+    }
+  }
+}

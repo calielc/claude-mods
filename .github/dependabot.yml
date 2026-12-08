@@ -1,0 +1,10 @@
+# Dependabot opens a pull request each week for every update, so CI checks it before it is merged.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
