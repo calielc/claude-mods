@@ -51,7 +51,7 @@ export const chatRow = (
 // terminal width, does not wrap.
 export const replyRow = (
   ui: ReplyUi,
-  reply: { at: string; nick: string; text: string; isFirst: boolean; copy: (code: string, surface: string) => void },
+  reply: { at: string; nick: string; text: string; isFirst: boolean; copy: (code: string, surface: string) => void; hasBackground: boolean; hasCopyButton: boolean },
 ) => {
   const { Box, Button, Markdown, Text } = ui
   // A block that ends in a question is Claude asking for something back: highlight the nick.
@@ -99,15 +99,17 @@ export const replyRow = (
         part.isWide && /^(```|~~~)/.test(part.body) ? (
           // A code block, on its own background and only as wide as the code.
           <Box flexDirection="column" alignSelf="flex-start">
-            <Box backgroundColor={CODE_BACKGROUND}>
+            <Box backgroundColor={reply.hasBackground ? CODE_BACKGROUND : undefined}>
               <Markdown text={part.body} />
             </Box>
-            <Button
-              key={`copy:${reply.at}:${i}:${part.body.slice(0, 60)}`}
-              label="copy"
-              dimColor
-              onPress={press => reply.copy(codeOf(part.body), press.surface)}
-            />
+            {reply.hasCopyButton ? (
+              <Button
+                key={`copy:${reply.at}:${i}:${part.body.slice(0, 60)}`}
+                label="copy"
+                dimColor
+                onPress={press => reply.copy(codeOf(part.body), press.surface)}
+              />
+            ) : null}
           </Box>
         ) : part.isWide ? (
           <Markdown text={part.body} />

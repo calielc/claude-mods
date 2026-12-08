@@ -1,7 +1,7 @@
 {
   "name": "irc-chat",
   "displayName": "IRC Chat",
-  "version": "0.8.0",
+  "version": "0.9.2",
   "description": "A mod that draws the chat like an mIRC channel: your own @nick on your prompts, an IRC nick for Claude seeded by the session id, a yellow highlight when Claude asks you something, a [HH:MM] time on every prompt and reply, a nick of its own for each agent and background job, *** lines for tool calls, join and quit lines for agents, and ChanServ mode lines.",
   "author": {
     "name": "Caliel Lima da Costa"
@@ -24,8 +24,50 @@
     "nicks": {
       "type": "string",
       "title": "Nick list",
-      "description": "Comma-separated nicks for the session and its agents. Empty: the 50 built-in ones.",
-      "default": ""
+      "description": "Comma-separated nicks for the session and its agents. Edit to use your own; empty uses the 50 built-in ones.",
+      "default": "Eliza, Botty, n00b, l33t, Zer0Cool, phreak, sk8er, Cr4sh, ChanBot, ^Spike^, xXDarkXx, MoonDog, Clod, DarkAngel, Spl4t, AcidBurn, NightHawk, pixel, Wolfie, Vortex, Gh0st, Hax0r, Byte_Me, Rooster, Zephyr, Bl4ze, NullPtr, CyberPunk, Dr_Pepper, Mantis, Echo, Kilroy, Neo, Trinity, Pho3nix, Sh4dow, Glitch, Turbo, Quasar, Nibbler, Maverick, DJ_Static, Pingu, L0ki, Razor, Orbit, Sn1per, Cobalt, Taz, Jinx"
+    },
+    "banner": {
+      "type": "boolean",
+      "title": "Welcome banner",
+      "description": "ASCII banner above the prompt in a new conversation.",
+      "default": true
+    },
+    "joinQuit": {
+      "type": "boolean",
+      "title": "Join and quit lines",
+      "description": "Lines when agents start and end.",
+      "default": true
+    },
+    "modeLine": {
+      "type": "boolean",
+      "title": "Mode line",
+      "description": "ChanServ line for the permission mode.",
+      "default": true
+    },
+    "codeBackground": {
+      "type": "boolean",
+      "title": "Code background",
+      "description": "Background colour behind code blocks.",
+      "default": true
+    },
+    "copyButton": {
+      "type": "boolean",
+      "title": "Copy button",
+      "description": "A copy button under code blocks.",
+      "default": true
+    },
+    "contextWarning": {
+      "type": "boolean",
+      "title": "Context warning",
+      "description": "Warning when the context window is 80% full.",
+      "default": true
+    },
+    "netsplit": {
+      "type": "boolean",
+      "title": "Netsplit lines",
+      "description": "Line when an MCP server drops.",
+      "default": true
     }
   }
 }

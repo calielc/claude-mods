@@ -4,6 +4,7 @@ import type { Register } from 'claude-code'
 
 import { createStamps, doing, duration, joinLine, modeLine, quitLine, taskNote } from './format'
 import { NAMES, colourFor, createNicks } from './nicks'
+import { serverBand, serversOf } from './server'
 import { JOIN_COLOUR, MODE_COLOUR, NOTICE_COLOUR, QUIT_COLOUR, chatRow, replyRow } from './rows'
 
 export const register: Register = (on, options) => {
@@ -15,6 +16,8 @@ export const register: Register = (on, options) => {
     .map(name => name.trim())
     .filter(Boolean)
   let me = ownNick || 'me'
+  // Each look can be switched off; all are on unless set to false.
+  const shows = (key: string): boolean => options[key] !== false
 
   const nicks = createNicks(listed.length > 0 ? listed : NAMES)
   const stampFor = createStamps()
@@ -23,6 +26,10 @@ export const register: Register = (on, options) => {
   const joins = new Map<string, { agentId: string; line: string; background: boolean }>()
   const quits = new Map<string, string>()
   let mode: string | undefined
+  let banner: string | undefined
+  let percent: number | undefined
+  const known = new Set<string>()
+  let split: string[] = []
 
   // True when a hook input carries a permission mode not seen yet. A subagent's own
   // mode is not the channel's.
@@ -49,7 +56,44 @@ export const register: Register = (on, options) => {
       toolAgents.clear()
     }
 
+    // The banner greets a new conversation only, and leaves at the first prompt.
+    if (shows('banner') && (await $.session.turns()) === 0) {
+      banner = await $.session.root()
+      $.ui.invalidate('ui.render')
+    }
+
     return next(e)
+  })
+
+  // session.start never fires on /clear, so the new conversation is greeted here.
+  on('classic.SessionStart', async ($, e, next) => {
+    if (e.source === 'clear' && shows('banner')) {
+      banner = await $.session.root()
+      $.ui.invalidate('ui.render')
+    }
+
+    return next(e)
+  })
+
+  on('session.measure',($, e, next) => {
+    if (shows('contextWarning') && e.context.percent !== percent) {
+      percent = e.context.percent
+      $.ui.invalidate('ui.render')
+    }
+
+    return next(e)
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    const { Box, Text } = $.ui.resolve(e)
+    const others = await next(e)
+
+    return (
+      <Box flexDirection="column">
+        {others}
+        {serverBand({ Box, Text }, { banner, percent, split })}
+      </Box>
+    )
   })
 
   // Remember which agent made each tool call, so its row can carry that agent's nick.
@@ -66,7 +110,7 @@ export const register: Register = (on, options) => {
   on('agent.spawn', async ($, e, next) => {
     const result = await next(e)
 
-    if ('agentId' in result && result.agentId !== undefined) {
+    if (shows('joinQuit') && 'agentId' in result && result.agentId !== undefined) {
       const line = joinLine(nicks.forAgent(result.agentId), e.subagentType, await $.session.root())
       joins.set(e.tool_use_id, { agentId: result.agentId, line, background: e.background })
       $.ui.invalidate('ui.render')
@@ -76,6 +120,10 @@ export const register: Register = (on, options) => {
   })
 
   on('agent.report', ($, e, next) => {
+    if (!shows('joinQuit')) {
+      return next(e)
+    }
+
     quits.set(e.agentId, quitLine(nicks.forAgent(e.agentId), e.status))
     $.ui.invalidate('ui.render')
 
@@ -84,10 +132,22 @@ export const register: Register = (on, options) => {
 
   // The engine has no event for a mode switch, so it is noticed on the next prompt or
   // tool call that carries it.
-  on('classic.UserPromptSubmit', ($, e, next) => {
-    if (isNewMode(e)) {
-      $.ui.invalidate('ui.render')
+  on('classic.UserPromptSubmit', async ($, e, next) => {
+    isNewMode(e)
+    banner = undefined
+
+    // No event says a server dropped, so the MCP tools are compared at each prompt.
+    if (shows('netsplit')) {
+      const now = new Set(serversOf(await $.tool.list()))
+
+      for (const name of now) {
+        known.add(name)
+      }
+
+      split = [...known].filter(name => !now.has(name))
     }
+
+    $.ui.invalidate('ui.render')
 
     return next(e)
   })
@@ -101,7 +161,7 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'SessionMode' }, ($, e, next) => {
-    if (mode === undefined) {
+    if (mode === undefined || !shows('modeLine')) {
       return next(e)
     }
 
@@ -232,6 +292,8 @@ export const register: Register = (on, options) => {
       nick: nicks.session(),
       text: e.props.text,
       isFirst: e.props.isFirstOfReply,
+      hasBackground: shows('codeBackground'),
+      hasCopyButton: shows('copyButton'),
       copy: async (code, surface) => {
         const result = await $.ui.copy({ text: code, surface: surface as typeof e.surface })
         $.ui.toast(result.isCopied ? '*** copied to the clipboard' : `*** could not copy: ${result.reason}`)
