@@ -15,6 +15,8 @@ Draws the chat like an mIRC channel.
 *** ChanServ sets mode: +m #NightHawk
 ```
 
+Code blocks start at the left edge, on their own background, with a copy button. Tables use the full width too.
+
 Install it from a terminal session:
 
 ```
