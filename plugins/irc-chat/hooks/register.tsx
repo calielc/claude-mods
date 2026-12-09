@@ -4,7 +4,7 @@ import type { Register } from 'claude-code'
 
 import { createStamps, doing, duration, joinLine, modeLine, quitLine, taskNote } from './format'
 import { NAMES, colourFor, createNicks } from './nicks'
-import { serverBand, serversOf } from './server'
+import { bannerRows, serverBand, serversOf } from './server'
 import { JOIN_COLOUR, MODE_COLOUR, NOTICE_COLOUR, QUIT_COLOUR, chatRow, replyRow } from './rows'
 
 export const register: Register = (on, options) => {
@@ -79,7 +79,7 @@ export const register: Register = (on, options) => {
       toolAgents.clear()
     }
 
-    // The banner greets a new conversation only, and leaves at the first prompt.
+    // The banner greets a new conversation only, and stays as the first lines of it.
     if (shows('banner') && (await $.session.turns()) === 0) {
       banner = await $.session.root()
       $.ui.invalidate('ui.render')
@@ -107,6 +107,25 @@ export const register: Register = (on, options) => {
     return next(e)
   })
 
+  // The banner is the first lines of the transcript, above the engine's own welcome,
+  // so it scrolls away with the conversation.
+  on('ui.render', { component: 'Welcome' }, async ($, e, next) => {
+    const body = await next(e)
+
+    if (banner === undefined) {
+      return body
+    }
+
+    const { Box, Text } = $.ui.resolve(e)
+
+    return (
+      <Box flexDirection="column">
+        {bannerRows({ Box, Text }, banner)}
+        {body}
+      </Box>
+    )
+  })
+
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const { Box, Text } = $.ui.resolve(e)
     const others = await next(e)
@@ -114,7 +133,7 @@ export const register: Register = (on, options) => {
     return (
       <Box flexDirection="column">
         {others}
-        {serverBand({ Box, Text }, { banner, percent, split })}
+        {serverBand({ Box, Text }, { percent, split })}
       </Box>
     )
   })
@@ -157,7 +176,6 @@ export const register: Register = (on, options) => {
   // tool call that carries it.
   on('classic.UserPromptSubmit', async ($, e, next) => {
     isNewMode(e)
-    banner = undefined
 
     // No event says a server dropped, so the MCP tools are compared at each prompt.
     if (shows('netsplit')) {

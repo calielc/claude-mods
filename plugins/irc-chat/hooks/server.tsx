@@ -1,5 +1,5 @@
-// Server messages in the band above the prompt: the welcome banner, a full context
-// window and MCP servers that dropped.
+// The welcome banner, which opens the transcript and scrolls with it, and the server
+// messages in the band above the prompt: a full context window and MCP servers that dropped.
 import type { Elements } from 'claude-code'
 
 type Ui = Pick<Elements[keyof Elements], 'Box' | 'Text'>
@@ -20,19 +20,25 @@ export const serversOf = (tools: readonly { name: string; mcp: boolean }[]): str
   ...new Set(tools.filter(tool => tool.mcp).map(tool => tool.name.split('__')[1] ?? tool.name)),
 ]
 
-export const serverBand = (ui: Ui, state: { banner: string | undefined; percent: number | undefined; split: string[] }) => {
+// The banner and the welcome line with the project folder, the first lines of a session.
+export const bannerRows = (ui: Ui, folder: string) => {
+  const { Box, Text } = ui
+
+  return (
+    <Box flexDirection="column" marginBottom={1}>
+      {BANNER.map(line => (
+        <Text color="#00c000">{line}</Text>
+      ))}
+      <Text color="#33aaaa">*** Welcome to {folder}</Text>
+    </Box>
+  )
+}
+
+export const serverBand = (ui: Ui, state: { percent: number | undefined; split: string[] }) => {
   const { Box, Text } = ui
 
   return (
     <Box flexDirection="column">
-      {state.banner === undefined ? null : (
-        <Box flexDirection="column">
-          {BANNER.map(line => (
-            <Text color="#00c000">{line}</Text>
-          ))}
-          <Text color="#33aaaa">*** Welcome to {state.banner}</Text>
-        </Box>
-      )}
       {state.split.map(name => (
         <Text color="#ff5555">*** Netsplit: {name} &lt;-&gt; claude.local</Text>
       ))}

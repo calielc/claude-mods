@@ -69,7 +69,7 @@ These switches are all on by default:
 | Switch | What it shows |
 |---|---|
 | Address you by nick | Claude uses your nick now and then, to get your attention (for example when it asks you something), and most replies do not name you. A plain paragraph that names you shows the nick in the same red as your prompts. A paragraph with lists, code or other markdown keeps its normal colours. The mod adds one line to Claude's instructions, built from your nick setting. |
-| Welcome banner | ASCII banner above the prompt in a new conversation, with the project folder's path. |
+| Welcome banner | ASCII banner as the first lines of a new conversation, scrolling with it, with the project folder's path. |
 | Join and quit lines | Lines when agents start and end. |
 | Mode line | ChanServ line for the permission mode. |
 | Code background | Background colour behind code blocks. |
