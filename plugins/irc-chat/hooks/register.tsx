@@ -152,6 +152,10 @@ export const register: Register = (on, options) => {
   on('agent.spawn', async ($, e, next) => {
     const result = await next(e)
 
+    if ('agentId' in result && result.agentId !== undefined) {
+      nicks.spawned(result.agentId, e.subagentType)
+    }
+
     if (shows('joinQuit') && 'agentId' in result && result.agentId !== undefined) {
       const line = joinLine(nicks.forAgent(result.agentId), e.subagentType, await $.session.root())
       joins.set(e.tool_use_id, { agentId: result.agentId, line, background: e.background })
@@ -296,7 +300,7 @@ export const register: Register = (on, options) => {
     }
 
     // The ctrl+o view keeps the engine's own drawing, so a long hand-back reads in full.
-    const speaker = e.props.isExpanded ? undefined : nicks.speakerFor(e.props.task, e.props.from)
+    const speaker = e.props.isExpanded ? undefined : nicks.speakerFor(e.props.task, e.props.from, e.props.text)
 
     if (speaker === undefined) {
       return next(e)
