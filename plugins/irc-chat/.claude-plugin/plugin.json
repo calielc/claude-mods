@@ -27,6 +27,12 @@
       "description": "Comma-separated nicks for the session and its agents. Edit to use your own; empty uses the 50 built-in ones.",
       "default": "Eliza, Botty, n00b, l33t, Zer0Cool, phreak, sk8er, Cr4sh, ChanBot, ^Spike^, xXDarkXx, MoonDog, Clod, DarkAngel, Spl4t, AcidBurn, NightHawk, pixel, Wolfie, Vortex, Gh0st, Hax0r, Byte_Me, Rooster, Zephyr, Bl4ze, NullPtr, CyberPunk, Dr_Pepper, Mantis, Echo, Kilroy, Neo, Trinity, Pho3nix, Sh4dow, Glitch, Turbo, Quasar, Nibbler, Maverick, DJ_Static, Pingu, L0ki, Razor, Orbit, Sn1per, Cobalt, Taz, Jinx"
     },
+    "addressNick": {
+      "type": "boolean",
+      "title": "Address you by nick",
+      "description": "Adds a line to Claude's instructions: use your nick now and then to get your attention, not in every reply.",
+      "default": true
+    },
     "banner": {
       "type": "boolean",
       "title": "Welcome banner",

@@ -43,6 +43,29 @@ export const register: Register = (on, options) => {
     return true
   }
 
+  // The statement that Claude names the person by their nick, as a bot in a channel would.
+  // The nick is read at run time, never written into the mod.
+  on('prompt.compose', async ($, e, next) => {
+    const result = await next(e)
+
+    if (!shows('addressNick')) {
+      return result
+    }
+
+    const nick = ownNick || (await $.env.get('USERNAME')) || (await $.env.get('USER')) || 'me'
+
+    return {
+      sections: [
+        ...result.sections,
+        {
+          id: 'irc-chat:address',
+          scope: 'session',
+          text: `This conversation is drawn as an IRC channel, and the person's nick is ${nick}. Write normally, with "you" and "your". Use "${nick}" only now and then, the way someone in a channel says a nick to get a person's attention: when asking them something or when they need to act. Most replies do not name them at all. Code, commands, commit messages, pull request text and anything written for other people stay in their usual form.`,
+        },
+      ],
+    }
+  })
+
   on('session.start', async ($, e, next) => {
     if (!ownNick) {
       me = (await $.env.get('USERNAME')) ?? (await $.env.get('USER')) ?? 'me'
@@ -290,6 +313,7 @@ export const register: Register = (on, options) => {
     replyRow($.ui.resolve(e), {
       at: stampFor(e.props, `a:${e.props.text.slice(0, 60)}`),
       nick: nicks.session(),
+      person: shows('addressNick') ? me : '',
       text: e.props.text,
       isFirst: e.props.isFirstOfReply,
       hasBackground: shows('codeBackground'),

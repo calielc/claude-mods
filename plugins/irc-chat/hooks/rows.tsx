@@ -46,12 +46,50 @@ export const chatRow = (
   )
 }
 
+// Plain prose that names the person shows their nick in their own red, like an mIRC
+// highlight. Markdown cannot colour one word, so only a paragraph with no markdown in it
+// is drawn that way; any other paragraph stays Markdown.
+const isPlain = (paragraph: string, person: string): boolean => {
+  const rest = paragraph.split(person).join('')
+
+  return !/[*_`\[\]<>|~#]/.test(rest) && !/^\s*([-+]|\d+[.)])\s/m.test(rest)
+}
+
+const prose = ({ Box, Markdown, Text }: ReplyUi, body: string, person: string) => {
+  if (person === '' || !body.includes(person)) {
+    return <Markdown text={body} />
+  }
+
+  return (
+    <Box flexDirection="column" gap={1}>
+      {body.split(/\n{2,}/).map(paragraph =>
+        paragraph.includes(person) && isPlain(paragraph, person) ? (
+          <Text>
+            {paragraph.split(person).flatMap((piece, i) =>
+              i === 0
+                ? [piece]
+                : [
+                    <Text key={`n${i}`} bold color="#ff5555">
+                      {person}
+                    </Text>,
+                    piece,
+                  ],
+            )}
+          </Text>
+        ) : (
+          <Markdown text={paragraph} />
+        ),
+      )}
+    </Box>
+  )
+}
+
 // Claude's replies. Prose and code blocks are indented beside the nick; the copy button
 // gives the code without that padding. Tables start at the left edge: sized to the whole
 // terminal width, they would wrap.
 export const replyRow = (
   ui: ReplyUi,
-  reply: { at: string; nick: string; text: string; isFirst: boolean; copy: (code: string, surface: string) => void; hasBackground: boolean; hasCopyButton: boolean },
+  reply: { at: string; nick: string; person: string; text: string; isFirst: boolean; copy: (code: string, surface: string) => void; hasBackground: boolean; hasCopyButton: boolean },
 ) => {
   const { Box, Button, Markdown, Text } = ui
   // A block that ends in a question is Claude asking for something back: highlight the nick.
@@ -75,9 +113,7 @@ export const replyRow = (
       <Box width={labelWidth} flexShrink={0}>
         {label}
       </Box>
-      <Box flexShrink={1}>
-        <Markdown text={body} />
-      </Box>
+      <Box flexShrink={1}>{prose(ui, body, reply.person)}</Box>
     </Box>
   )
 
@@ -117,9 +153,7 @@ export const replyRow = (
           beside(part.body)
         ) : (
           <Box paddingLeft={STAMP_WIDTH + labelWidth}>
-            <Box flexShrink={1}>
-              <Markdown text={part.body} />
-            </Box>
+            <Box flexShrink={1}>{prose(ui, part.body, reply.person)}</Box>
           </Box>
         ),
       )}
