@@ -46,9 +46,9 @@ export const chatRow = (
   )
 }
 
-// Claude's replies. Prose is indented beside the nick. Code blocks and tables start at the
-// left edge: a copied command carries no padding, and a table, sized to the whole
-// terminal width, does not wrap.
+// Claude's replies. Prose and code blocks are indented beside the nick; the copy button
+// gives the code without that padding. Tables start at the left edge: sized to the whole
+// terminal width, they would wrap.
 export const replyRow = (
   ui: ReplyUi,
   reply: { at: string; nick: string; text: string; isFirst: boolean; copy: (code: string, surface: string) => void; hasBackground: boolean; hasCopyButton: boolean },
@@ -98,7 +98,7 @@ export const replyRow = (
       {parts.map((part, i) =>
         part.isWide && /^(```|~~~)/.test(part.body) ? (
           // A code block, on its own background and only as wide as the code.
-          <Box flexDirection="column" alignSelf="flex-start">
+          <Box flexDirection="column" alignSelf="flex-start" marginLeft={STAMP_WIDTH + labelWidth}>
             <Box backgroundColor={reply.hasBackground ? CODE_BACKGROUND : undefined}>
               <Markdown text={part.body} />
             </Box>

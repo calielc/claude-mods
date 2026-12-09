@@ -50,7 +50,7 @@ The mode line updates at your next prompt or tool call, not at the moment you sw
 
 ## Copying text
 
-- Code blocks and tables start at the left edge, so a copy has no padding in front.
+- Code blocks line up with the text, and the `copy` button copies them without the indent. Tables start at the left edge.
 - Each code block has its own background and a `copy` button. The button needs Claude Code to receive mouse clicks.
 - Code blocks inside a list stay indented and have no button.
 - `/copy` copies a whole reply as plain text.
