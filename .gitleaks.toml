@@ -49,6 +49,9 @@ paths = [
   '''(^|/)\.gitleaks\.toml$''',
   # Files full of GUIDs, coordinates or generated numbers.
   '''\.(sln|csproj|vbproj|fsproj|kml|svg|resx)$''',
+  # The owner name is meant to show in the licence and the plugin manifests (author field).
+  '''(^|/)LICENSE$''',
+  '''(^|/)\.claude-plugin/[^/]+\.json$''',
 ]
 regexes = [
   '''(?i)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}''',
