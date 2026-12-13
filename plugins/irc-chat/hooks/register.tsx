@@ -5,6 +5,7 @@ import type { Register } from 'claude-code'
 import { createStamps, doing, duration, joinLine, modeLine, quitLine, taskNote } from './format'
 import { NAMES, colourFor, createNicks } from './nicks'
 import { bannerRows, serverBand, serversOf } from './server'
+import { createLedger, describe } from './tokens'
 import { JOIN_COLOUR, MODE_COLOUR, NOTICE_COLOUR, QUIT_COLOUR, chatRow, replyRow } from './rows'
 
 export const register: Register = (on, options) => {
@@ -21,6 +22,8 @@ export const register: Register = (on, options) => {
 
   const nicks = createNicks(listed.length > 0 ? listed : NAMES)
   const stampFor = createStamps()
+
+  const ledger = createLedger()
 
   const toolAgents = new Map<string, string>()
   const joins = new Map<string, { agentId: string; line: string; background: boolean }>()
@@ -71,6 +74,10 @@ export const register: Register = (on, options) => {
       me = (await $.env.get('USERNAME')) ?? (await $.env.get('USER')) ?? 'me'
     }
 
+    if (shows('tokenUsage')) {
+      await $.command.register({ name: 'tokens', description: 'Show which prompts used the most tokens' })
+    }
+
     // Until the session id is read, the nicks come from an empty seed.
     const id = (await $.process.hookEnv()).CLAUDE_CODE_SESSION_ID
 
@@ -86,6 +93,35 @@ export const register: Register = (on, options) => {
     }
 
     return next(e)
+  })
+
+  // /tokens lists the prompts that used the most, to show where the tokens go.
+  on('command.run', { command: 'tokens' }, () => {
+    const rows = ledger.top(10).map((entry, i) => `${String(i + 1).padStart(2)}. ${describe(entry.tally)}  ${entry.label}`)
+
+    return {
+      text: rows.length === 0 ? '*** no tokens counted yet' : [`*** top prompts, session total ${describe(ledger.all())}`, ...rows].join('\n'),
+    }
+  })
+
+  // Each prompt starts its own tally.
+  on('prompt.submit', ($, e, next) => {
+    if (e.command === undefined) {
+      ledger.begin(e.text)
+    }
+
+    return next(e)
+  })
+
+  // Every request of the turn reports its usage; the closing line shows the sum.
+  on('turn.step', async function* ($, e, next) {
+    const result = yield* next(e)
+
+    if (result.usage !== null) {
+      ledger.add(result.usage, e.agentId !== undefined)
+    }
+
+    return result
   })
 
   // session.start never fires on /clear, so the new conversation is greeted here.
@@ -234,11 +270,15 @@ export const register: Register = (on, options) => {
 
     const { Box, Text } = $.ui.resolve(e)
 
+    const used = ledger.current().tally
+    const tokens = shows('tokenUsage') && used.steps > 0 ? ` · ${describe(used)}` : ''
+
     // A blank line below it gives the prompt some room.
     return (
       <Box marginBottom={1}>
         <Text color={NOTICE_COLOUR}>
           *** {e.props.word} for {duration(e.props.durationMs)}
+          {tokens}
         </Text>
       </Box>
     )
