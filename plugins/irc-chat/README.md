@@ -75,6 +75,7 @@ These switches are all on by default:
 | Code background | Background colour behind code blocks. |
 | Copy button | A copy button under code blocks. |
 | Context warning | Warning when the context window is 80% full. |
+| Token usage | The tokens a prompt used (fresh input, cached, output, and subagents) on the closing `***` line, and a `/tokens` command that lists the prompts that used the most. |
 | Netsplit lines | Line when an MCP server drops. |
 
 ## What it can access
@@ -88,6 +89,7 @@ It reads your username (`USERNAME` or `USER`), the session id, the project folde
 | `register.tsx` | Connects the events |
 | `rows.tsx` | How chat and reply rows look |
 | `nicks.ts` | Nicks, colours and who is who |
+| `tokens.ts` | The token tally per prompt behind the closing line and `/tokens` |
 | `format.ts` | Times and the wording of event lines |
 | `markdown.ts` | Finds code blocks and tables |
 | `server.tsx` | The banner, context warning and netsplit lines |

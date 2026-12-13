@@ -69,6 +69,12 @@
       "description": "Warning when the context window is 80% full.",
       "default": true
     },
+    "tokenUsage": {
+      "type": "boolean",
+      "title": "Token usage",
+      "description": "Tokens a prompt used on the closing *** line, and the /tokens command with the prompts that used the most.",
+      "default": true
+    },
     "netsplit": {
       "type": "boolean",
       "title": "Netsplit lines",
