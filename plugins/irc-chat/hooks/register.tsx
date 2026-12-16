@@ -2,7 +2,7 @@
 // This file connects the hooks; the nicks, wording and rows live beside it.
 import type { Register } from 'claude-code'
 
-import { createStamps, doing, duration, joinLine, modeLine, quitLine, taskNote } from './format'
+import { createStamps, doing, duration, introText, joinLine, modeLine, quitLine, taskNote } from './format'
 import { NAMES, colourFor, createNicks } from './nicks'
 import { bannerRows, serverBand, serversOf } from './server'
 import { createLedger, describe } from './tokens'
@@ -26,7 +26,7 @@ export const register: Register = (on, options) => {
   const ledger = createLedger()
 
   const toolAgents = new Map<string, string>()
-  const joins = new Map<string, { agentId: string; line: string; background: boolean }>()
+  const joins = new Map<string, { agentId: string; line: string; nick: string; intro?: string; background: boolean }>()
   const quits = new Map<string, string>()
   let mode: string | undefined
   let banner: string | undefined
@@ -193,8 +193,11 @@ export const register: Register = (on, options) => {
     }
 
     if (shows('joinQuit') && 'agentId' in result && result.agentId !== undefined) {
-      const line = joinLine(nicks.forAgent(result.agentId), e.subagentType, await $.session.root())
-      joins.set(e.tool_use_id, { agentId: result.agentId, line, background: e.background })
+      const nick = nicks.forAgent(result.agentId)
+      const line = joinLine(nick, e.subagentType, await $.session.root())
+      // The spawn event's props are not all declared, so the description is read loosely.
+      const intro = introText((e as { description?: unknown }).description)
+      joins.set(e.tool_use_id, { agentId: result.agentId, line, nick, intro, background: e.background })
       $.ui.invalidate('ui.render')
     }
 
@@ -317,6 +320,14 @@ export const register: Register = (on, options) => {
         <Box marginTop={1}>
           <Text color={JOIN_COLOUR}>{joined.line}</Text>
         </Box>
+        {joined.intro === undefined
+          ? null
+          : chatRow($.ui.resolve(e), {
+              at: stampFor(e.props, `j:${joined.agentId}`),
+              nick: joined.nick,
+              colour: colourFor(joined.nick),
+              text: joined.intro,
+            })}
         {row}
         {left === undefined ? null : <Text color={QUIT_COLOUR}>{left}</Text>}
       </Box>

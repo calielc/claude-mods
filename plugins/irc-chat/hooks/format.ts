@@ -38,6 +38,13 @@ const channel = (root: string): string => `#${root.split(/[\\/]/).filter(Boolean
 export const joinLine = (name: string, type: string, root: string): string =>
   `*** ${name} (${name.toLowerCase()}@${type}) has joined ${channel(root)}`
 
+// What the agent says on arriving: its task description, on one line.
+export const introText = (description: unknown): string | undefined => {
+  const text = typeof description === 'string' ? description.replace(/\s+/g, ' ').trim() : ''
+
+  return text === '' ? undefined : text
+}
+
 export const quitLine = (name: string, status: 'completed' | 'failed' | 'stopped'): string => {
   const reason = status === 'completed' ? 'Quit: done' : status === 'failed' ? 'Ping timeout' : 'Killed'
 

@@ -33,7 +33,7 @@ When Claude ends a message with a question, its nick is highlighted in yellow.
 
 | Line | When |
 |---|---|
-| `*** nick has joined #folder` | An agent starts. The channel is named after the project folder |
+| `*** nick has joined #folder` | An agent starts. The channel is named after the project folder. The agent then says its task description as a chat line: `<nick> description` |
 | `*** nick has quit (...)` | An agent ends: `Quit: done`, `Ping timeout` (failed) or `Killed` (stopped) |
 | `*** ChanServ sets mode: ...` | Shows the permission mode, at the bottom right of the prompt |
 
