@@ -4,7 +4,7 @@ A Claude Code mod that draws the chat like an mIRC channel.
 
 ```
 [14:32]  <@you>        can you check the tests?
-[14:32]  <#NightHawk>  Running them now.
+[14:32]  <@NightHawk>  Running them now.
 *** Gh0st (gh0st@Explore) has joined #my-project
 *** Gh0st has quit (Quit: done)
 ```
@@ -24,7 +24,7 @@ Then run `/reload-plugins`.
 | Mark | Speaker |
 |---|---|
 | `<@name>` | You |
-| `<#nick>` | This session's Claude. The nick stays the same when you resume the session |
+| `<@nick>` | This session's Claude. The nick stays the same when you resume the session |
 | `<nick>` | Agents and background jobs, each with its own nick and colour |
 
 When Claude ends a message with a question, its nick is highlighted in yellow.

@@ -263,7 +263,7 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'Spinner' }, ($, e, next) =>
-    next({ ...e, props: { ...e.props, message: `* #${nicks.session()} is ${doing(e.props.mode)}` } }),
+    next({ ...e, props: { ...e.props, message: `* @${nicks.session()} is ${doing(e.props.mode)}` } }),
   )
 
   on('ui.render', { component: 'TurnDuration' }, ($, e, next) => {

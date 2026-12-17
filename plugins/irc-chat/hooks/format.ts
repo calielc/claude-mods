@@ -61,7 +61,7 @@ const MODES: Record<string, string> = {
 }
 
 export const modeLine = (mode: string, nick: string): string =>
-  `*** ChanServ sets mode: ${MODES[mode] ?? '+?'} #${nick}`
+  `*** ChanServ sets mode: ${MODES[mode] ?? '+?'} @${nick}`
 
 export const doing = (mode: string): string =>
   mode === 'responding'
