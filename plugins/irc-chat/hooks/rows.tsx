@@ -98,7 +98,7 @@ export const replyRow = (
 
   const label = isAsking ? (
     <Text bold color="#000000" backgroundColor="#ffff55">
-      &lt;#{reply.nick}&gt;
+      &lt;@{reply.nick}&gt;
     </Text>
   ) : (
     <Text bold color="#55ff55">
