@@ -102,7 +102,7 @@ export const replyRow = (
     </Text>
   ) : (
     <Text bold color="#55ff55">
-      {reply.isFirst ? '<#' + reply.nick + '>' : ''}
+      {reply.isFirst ? '<@' + reply.nick + '>' : ''}
     </Text>
   )
   const stampBox = stamp(ui, reply.isFirst ? reply.at : '')
