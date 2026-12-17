@@ -53,7 +53,6 @@ The mode line updates at your next prompt or tool call, not at the moment you sw
 - Code blocks line up with the text, and the `copy` button copies them without the indent. Tables start at the left edge.
 - Each code block has its own background and a `copy` button. The button needs Claude Code to receive mouse clicks.
 - Code blocks inside a list stay indented and have no button.
-- On Windows the button also sends the code to `clip.exe`, because the copy that Claude Code does can fail there without a sound.
 - `/copy` copies a whole reply as plain text.
 
 ## Settings

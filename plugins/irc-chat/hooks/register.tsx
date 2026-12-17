@@ -2,7 +2,6 @@
 // This file connects the hooks; the nicks, wording and rows live beside it.
 import type { Register } from 'claude-code'
 
-import { copyWithClip } from './clipboard'
 import { createStamps,doing, duration, introText, joinLine, modeLine, quitLine, taskNote } from './format'
 import { NAMES, colourFor, createNicks } from './nicks'
 import { bannerRows, serverBand, serversOf } from './server'
@@ -394,11 +393,7 @@ export const register: Register = (on, options) => {
       hasCopyButton: shows('copyButton'),
       copy: async (code, surface) => {
         const result = await $.ui.copy({ text: code, surface: surface as typeof e.surface })
-        // On Windows the host copy can fail or do nothing, so clip.exe also gets the text.
-        const isClipped = await copyWithClip(code)
-        $.ui.toast(
-          result.isCopied || isClipped ? '*** copied to the clipboard' : `*** could not copy: ${result.reason}`,
-        )
+        $.ui.toast(result.isCopied ? '*** copied to the clipboard' : `*** could not copy: ${result.reason}`)
       },
     }),
   )
