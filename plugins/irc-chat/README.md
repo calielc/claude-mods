@@ -6,6 +6,7 @@ A Claude Code mod that draws the chat like an mIRC channel.
 [14:32]  <@you>        can you check the tests?
 [14:32]  <@NightHawk>  Running them now.
 *** Gh0st (gh0st@Explore) has joined #my-project
+[14:32]  <Gh0st>       Find the failing test (Haiku 5.5, low effort)
 *** Gh0st has quit (Quit: done)
 ```
 
@@ -33,7 +34,7 @@ When Claude ends a message with a question, its nick is highlighted in yellow.
 
 | Line | When |
 |---|---|
-| `*** nick has joined #folder` | An agent starts. The channel is named after the project folder. The agent then says its task description as a chat line: `<nick> description` |
+| `*** nick has joined #folder` | An agent starts. The channel is named after the project folder. The agent then says its task description as a chat line, with its model and effort: `<nick> description (model, effort)`. This line replaces the Agent tool row, which ctrl+o and errors still show |
 | `*** nick has quit (...)` | An agent ends: `Quit: done`, `Ping timeout` (failed) or `Killed` (stopped) |
 | `*** ChanServ sets mode: ...` | Shows the permission mode, at the bottom right of the prompt |
 
