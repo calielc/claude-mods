@@ -2,7 +2,7 @@
 // This file connects the hooks; the nicks, wording and rows live beside it.
 import type { Register } from 'claude-code'
 
-import { createStamps,doing, duration, introText, joinLine, modeLine, quitLine, taskNote } from './format'
+import { createStamps,doing, duration, introText, joinLine, modeLine, quitLine, runNote, taskNote } from './format'
 import { NAMES, colourFor, createNicks } from './nicks'
 import { bannerRows, serverBand, serversOf } from './server'
 import { createLedger, describe } from './tokens'
@@ -28,6 +28,9 @@ export const register: Register = (on, options) => {
   const toolAgents = new Map<string, string>()
   const joins = new Map<string, { agentId: string; line: string; nick: string; intro?: string; background: boolean }>()
   const quits = new Map<string, string>()
+  // The model and effort of each agent, by agent id. Kept apart from the joins because the
+  // first request of an agent can go out before its spawn resolves.
+  const runs = new Map<string, { model: string; effort?: string | number }>()
   let mode: string | undefined
   let banner: string | undefined
   let percent: number | undefined
@@ -115,6 +118,16 @@ export const register: Register = (on, options) => {
 
   // Every request of the turn reports its usage; the closing line shows the sum.
   on('turn.step', async function* ($, e, next) {
+    // Read before the request goes out, so the line has them while the agent works.
+    if (e.agentId !== undefined) {
+      const run = runs.get(e.agentId)
+
+      if (run?.model !== e.model || run.effort !== e.effort) {
+        runs.set(e.agentId, { model: e.model, effort: e.effort })
+        $.ui.invalidate('ui.render')
+      }
+    }
+
     const result = yield* next(e)
 
     if (result.usage !== null) {
@@ -194,6 +207,11 @@ export const register: Register = (on, options) => {
 
     if (shows('joinQuit') && 'agentId' in result && result.agentId !== undefined) {
       const nick = nicks.forAgent(result.agentId)
+
+      if (!runs.has(result.agentId)) {
+        runs.set(result.agentId, { model: result.model })
+      }
+
       const line = joinLine(nick, e.subagentType, await $.session.root())
       // The spawn event's props are not all declared, so the description is read loosely.
       const intro = introText((e as { description?: unknown }).description)
@@ -291,6 +309,26 @@ export const register: Register = (on, options) => {
     next({ ...e, props: { ...e.props, text: `*** ${e.props.text}` } }),
   )
 
+  // The join of an Agent call whose description is said as a chat line. That line replaces
+  // the engine's own rows. Other tools can start agents too (Workflow), and keep their rows.
+  const saidFor = (props: { tool: string; tool_use_id: string; isExpanded?: boolean; isErrored: boolean }) => {
+    const joined = joins.get(props.tool_use_id)
+    const isAgentTool = props.tool === 'Agent' || props.tool === 'Task'
+
+    return isAgentTool && joined?.intro !== undefined && !props.isExpanded && !props.isErrored ? joined : undefined
+  }
+
+  // "Backgrounded agent" says nothing the join line has not said.
+  on('ui.render', { component: 'ToolResult' }, ($, e, next) => {
+    if (!saidFor(e.props)?.background) {
+      return next(e)
+    }
+
+    const { Box } = $.ui.resolve(e)
+
+    return <Box />
+  })
+
   // Tool calls as "***" lines, with the join and quit lines around an agent's call.
   on('ui.render', { component: 'ToolUse' }, async ($, e, next) => {
     const { Box, Text } = $.ui.resolve(e)
@@ -327,8 +365,9 @@ export const register: Register = (on, options) => {
               nick: joined.nick,
               colour: colourFor(joined.nick),
               text: joined.intro,
+              note: runNote(runs.get(joined.agentId)),
             })}
-        {row}
+        {saidFor(e.props) !== undefined && !e.props.isInterrupted ? null : row}
         {left === undefined ? null : <Text color={QUIT_COLOUR}>{left}</Text>}
       </Box>
     )

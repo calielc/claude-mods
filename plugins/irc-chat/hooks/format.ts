@@ -38,6 +38,25 @@ const channel = (root: string): string => `#${root.split(/[\\/]/).filter(Boolean
 export const joinLine = (name: string, type: string, root: string): string =>
   `*** ${name} (${name.toLowerCase()}@${type}) has joined ${channel(root)}`
 
+// "claude-haiku-5-5-20251001" as "Haiku 5.5". An id of another shape is shown as it is.
+const modelName = (id: string): string => {
+  const found = /claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?!\d)/.exec(id)
+
+  if (found === null) {
+    return id
+  }
+
+  const [, family = '', major, minor] = found
+
+  return `${family.charAt(0).toUpperCase()}${family.slice(1)} ${major}${minor === undefined ? '' : `.${minor}`}`
+}
+
+// What an agent runs on, after its task description. A model that takes no effort has none.
+export const runNote = (run: { model: string; effort?: string | number } | undefined): string | undefined =>
+  run === undefined
+    ? undefined
+    : [modelName(run.model), run.effort === undefined ? undefined : `${run.effort} effort`].filter(Boolean).join(', ')
+
 // What the agent says on arriving: its task description, on one line.
 export const introText = (description: unknown): string | undefined => {
   const text = typeof description === 'string' ? description.replace(/\s+/g, ' ').trim() : ''
